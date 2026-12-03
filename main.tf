@@ -51,6 +51,13 @@ resource "aws_lambda_function" "ingestion" {
 
   filename = "${path.module}/ingest.zip"
   source_code_hash = filebase64sha256("${path.module}/ingest.zip")
-
+  layers = [aws_lambda_layer_version.requests.arn]
   timeout = 30
+}
+resource "aws_lambda_layer_version" "requests" {
+  layer_name               = "request-lib"
+  filename                 = "${path.module}/layer/requests-layer.zip"
+  source_code_hash         = filebase64sha256("${path.module}/layer/requests-layer.zip")
+  compatible_runtimes      = ["python3.15"]
+  compatible_architectures = ["x86_64"]
 }
